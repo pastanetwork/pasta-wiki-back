@@ -1,26 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administration - Pastanetwork Wiki Manager</title>
-    <link rel="stylesheet" href="/public/global.css">
-    <link rel="stylesheet" href="/administration/administration.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Administration - Administration - Pastanetwork Wiki Manager</title>
+	<link rel="icon" href="/public/pasta_logo.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="/public/global.css">
+	<link rel="stylesheet" href="/administration/administration.css">
 </head>
+
 <body>
-    <header class="flex-al-it-center"></header>
-    <main>
-        <nav id="administration-nav-bar">
-            <hr>
-            <h2 data-traduction="administration.title.administration">Administration</h2>
-            <hr>
-            <h2><a href="/administration/users" data-traduction="administration.title.users" class="clickable-title">Users</a></h2>
-            <hr>
-            <h2><a href="/administration/roles" data-traduction="administration.title.roles" class="clickable-title">Roles</a></h2>
-            <hr>
-        </nav>
-    </main>
-    <footer></footer>
-    <script src="/public/global.js" type="module" defer></script>
+	<header></header>
+	<main class="page">
+		<div class="admin-head">
+			<h1 class="page-title" data-traduction="administration.title.administration">Administration</h1>
+		<nav class="subnav" aria-label="Administration" data-traduction-aria-label="administration.title.administration">
+			<a href="/administration" aria-current="page" data-traduction="dashboard.overview">Overview</a>
+			<a href="/administration/users" data-traduction="administration.title.users">Users</a>
+			<a href="/administration/roles" data-traduction="administration.title.roles">Roles</a>
+			<a href="/administration/audit" data-traduction="admin.audit">Activity log</a>
+		</nav>
+		</div>
+
+		<section class="stats" aria-label="Key figures" data-traduction-aria-label="ui.stats.key_figures">
+			<a class="stat" href="/administration/users">
+				<span class="stat-label" data-traduction="admin.stats.accounts">Accounts</span>
+				<span class="stat-value" id="stat-accounts">—</span>
+				<span class="stat-sub"><span id="stat-roles">—</span> <span data-traduction="admin.stats.roles">roles</span></span>
+			</a>
+			<a class="stat" href="/administration/users?state=pending" id="stat-pending-card">
+				<span class="stat-label" data-traduction="admin.stats.pending">Awaiting approval</span>
+				<span class="stat-value" id="stat-pending">—</span>
+				<span class="stat-sub" data-traduction="admin.stats.pending_hint">accounts to review</span>
+			</a>
+			<a class="stat" href="/administration/users?state=no2fa" id="stat-no2fa-card">
+				<span class="stat-label" data-traduction="admin.stats.no2fa">2FA not set up</span>
+				<span class="stat-value" id="stat-no2fa">—</span>
+				<span class="stat-sub" data-traduction="admin.stats.no2fa_hint">QR code never validated</span>
+			</a>
+			<a class="stat" href="/administration/users?state=failures" id="stat-failures-card">
+				<span class="stat-label" data-traduction="admin.stats.failures">Failed logins</span>
+				<span class="stat-value" id="stat-failures">—</span>
+				<span class="stat-sub" data-traduction="admin.stats.last_30d">last 30 days</span>
+			</a>
+		</section>
+
+		<div class="admin-grid">
+			<section class="card chart-card is-wide" aria-labelledby="chart-logins-title">
+				<h2 class="card-title" id="chart-logins-title" data-traduction="admin.chart.logins">Logins over 30 days</h2>
+				<p class="chart-subtitle" data-traduction="admin.chart.logins_sub">All accounts, successful and failed attempts</p>
+				<div id="chart-logins"></div>
+			</section>
+
+			<section class="card" aria-labelledby="pending-title">
+				<div class="card-head">
+					<h2 class="card-title" id="pending-title" data-traduction="admin.stats.pending">Awaiting approval</h2>
+					<a class="link link-accent small" href="/administration/users?state=pending" data-traduction="ui.todo.see_all">See all</a>
+				</div>
+				<ul class="mini-list" id="pending-list"><li><span class="skeleton grow"></span></li></ul>
+			</section>
+
+			<section class="card chart-card" aria-labelledby="chart-roles-title">
+				<h2 class="card-title" id="chart-roles-title" data-traduction="admin.chart.roles">Accounts by role</h2>
+				<div id="chart-roles"></div>
+			</section>
+
+			<section class="card" aria-labelledby="ips-title">
+				<h2 class="card-title" id="ips-title" data-traduction="admin.failing_ips">Addresses with the most failures</h2>
+				<p class="chart-subtitle" data-traduction="admin.stats.last_30d">last 30 days</p>
+				<ul class="mini-list" id="ips-list"><li><span class="skeleton grow"></span></li></ul>
+			</section>
+
+			<section class="card" aria-labelledby="recent-title">
+				<div class="card-head">
+					<h2 class="card-title" id="recent-title" data-traduction="admin.recent_activity">Recent activity</h2>
+					<a class="link link-accent small" href="/administration/audit" data-traduction="ui.todo.see_all">See all</a>
+				</div>
+				<ul class="mini-list" id="recent-list"><li><span class="skeleton grow"></span></li></ul>
+			</section>
+		</div>
+	</main>
+	<footer></footer>
+	<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+	<script src="/public/global.js" type="module" defer></script>
+	<script src="/administration/overview.js" type="module" defer></script>
 </body>
+
 </html>

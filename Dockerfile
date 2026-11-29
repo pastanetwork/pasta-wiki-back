@@ -1,9 +1,15 @@
-FROM node:slim
+FROM node:22-slim
+
+LABEL app=pasta-wiki-manager
 
 WORKDIR /express
-COPY . .
-RUN npm install
+ENV NODE_ENV=production
 
-ENV PORT=3001
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+COPY . .
+
+USER node
 EXPOSE 3001
-CMD ["npm","run","start"]
+CMD ["node", "server.js"]

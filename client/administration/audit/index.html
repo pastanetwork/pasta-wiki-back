@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Activity log - Administration - Pastanetwork Wiki Manager</title>
+	<link rel="icon" href="/public/pasta_logo.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="/public/global.css">
+	<link rel="stylesheet" href="/administration/administration.css">
+</head>
+
+<body>
+	<header></header>
+	<main class="page">
+		<div class="admin-head">
+			<h1 class="page-title" data-traduction="admin.audit">Activity log</h1>
+		<nav class="subnav" aria-label="Administration" data-traduction-aria-label="administration.title.administration">
+			<a href="/administration" data-traduction="dashboard.overview">Overview</a>
+			<a href="/administration/users" data-traduction="administration.title.users">Users</a>
+			<a href="/administration/roles" data-traduction="administration.title.roles">Roles</a>
+			<a href="/administration/audit" aria-current="page" data-traduction="admin.audit">Activity log</a>
+		</nav>
+		</div>
+
+		<section class="card chart-card" aria-labelledby="chart-activity-title">
+			<h2 class="card-title" id="chart-activity-title" data-traduction="admin.chart.activity">Activity per day</h2>
+			<p class="chart-subtitle" data-traduction="admin.chart.activity_sub">Actions recorded over the selected period</p>
+			<div id="chart-activity"></div>
+		</section>
+
+		<section class="card" aria-labelledby="audit-table-caption">
+			<div class="list-toolbar" role="search">
+				<div class="input-icon">
+					<span class="search-icon" aria-hidden="true"></span>
+					<label for="audit-search" class="sr-only">Search</label>
+					<input id="audit-search" class="input" type="search" placeholder="Search an author or a target"
+						data-traduction-placeholder="admin.audit.search" autocomplete="off">
+					<span class="kbd" aria-hidden="true">/</span>
+				</div>
+				<label for="audit-filter-type" class="sr-only">Type</label>
+				<select id="audit-filter-type" class="select">
+					<option value="" data-traduction="admin.audit.all_types">All actions</option>
+					<option value="article." data-traduction="dashboard.articles">Articles</option>
+					<option value="category." data-traduction="dashboard.categories">Categories</option>
+					<option value="user." data-traduction="administration.title.users">Users</option>
+					<option value="role." data-traduction="administration.title.roles">Roles</option>
+				</select>
+				<label for="audit-filter-days" class="sr-only">Period</label>
+				<select id="audit-filter-days" class="select">
+					<option value="7" data-traduction="admin.period.7">Last 7 days</option>
+					<option value="30" data-traduction="admin.period.30">Last 30 days</option>
+					<option value="90" selected data-traduction="admin.period.90">Last 90 days</option>
+					<option value="365" data-traduction="admin.period.365">Last 12 months</option>
+				</select>
+				<div class="list-toolbar-end">
+					<button type="button" class="btn-icon is-bordered" id="audit-refresh" aria-label="Refresh list"
+						data-traduction-aria-label="ui.refresh" title="Refresh list" data-traduction-title="ui.refresh"></button>
+				</div>
+			</div>
+			<div class="table-wrap">
+				<table class="data-table">
+					<caption id="audit-table-caption" class="sr-only" data-traduction="admin.audit">Activity log</caption>
+					<thead>
+						<tr>
+							<th scope="col" data-traduction="profil.c_logs.time">Time</th>
+							<th scope="col" data-traduction="admin.audit.author">Author</th>
+							<th scope="col" data-traduction="admin.audit.action">Action</th>
+							<th scope="col" data-traduction="admin.audit.target">Target</th>
+							<th scope="col" class="hide-sm" data-traduction="admin.audit.details">Details</th>
+						</tr>
+					</thead>
+					<tbody id="audit-tbody"></tbody>
+				</table>
+			</div>
+			<div class="logs-footer">
+				<p class="list-summary" id="audit-summary" aria-live="polite"></p>
+				<button type="button" class="btn btn-ghost btn-sm" id="audit-more" hidden data-traduction="profil.logs.more">Show more</button>
+			</div>
+		</section>
+	</main>
+	<footer></footer>
+	<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+	<script src="/public/global.js" type="module" defer></script>
+	<script src="/administration/audit/audit.js" type="module" defer></script>
+</body>
+
+</html>

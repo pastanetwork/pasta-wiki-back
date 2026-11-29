@@ -85,12 +85,15 @@ class Article {
     async create(){
         const exist = await this.verify();
         if (exist.code===500){return db_error};
-        if (exist.data){
+        if (exist.code===404){
+            return {msg:`Error : Can't create article. This category doesn't exist.`,code:404};
+        }
+        if (exist.data===true){
             return {msg:`Error : Can't create article. An article with this title in this category already exist.`,code:403};
         }
     
-        const result_obj = createArticle(this.title, this.category.name, this.category.lang, this.content, this.enabled);
-        if (result_obj.code===500){return db_error;}
+        const result_obj = await createArticle(this.title, this.category.name, this.category.lang, this.content, this.enabled);
+        if (result_obj.code!==200){return db_error;}
     
         return {msg:"Article created successfully",code:201};
     }
@@ -113,10 +116,17 @@ class Article {
             return {msg:`Error : Can't modify article. This article doesn't exist.`,code:404};
         }
 
-
-        if ((prev_title !== this.title)||(prev_category.name !== this.category.name) && (prev_category.lang !== this.category.lang)){
+        const moved =
+            URLize(prev_title) !== URLize(this.title) ||
+            URLize(prev_category.name) !== URLize(this.category.name) ||
+            prev_category.lang !== this.category.lang;
+        if (moved){
             const new_data_exist = await this.verify(this.title,this.category);
-            if (new_data_exist.data){
+            if (new_data_exist.code===500){return db_error;}
+            if (new_data_exist.code===404){
+                return {msg:`Error : Can't modify article. The target category doesn't exist.`,code:404};
+            }
+            if (new_data_exist.data===true){
                 return {msg:`Error : Can't modify article. An article with this title in this category already exist.`,code:403};
             }
         }

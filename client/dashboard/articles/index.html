@@ -11,63 +11,104 @@
 
 <body>
 	<header class="flex-al-it-center"></header>
-	<main>
-		<div id="articles-upper-comp">
-			<nav id="articles-nav-bar" aria-label="Dashboard navigation">
-				<h2 data-traduction="dashboard.articles">Articles</h2>
-				<h2>
-					<a href="/dashboard/categories" data-traduction="dashboard.categories"
-						class="clickable-title">Categories</a>
-				</h2>
-			</nav>
-			<div id="articles-upper-comp-toolbar">
-				<div class="toolbar-group">
-					<label for="articles-upper-comp-toolbar-new-article-category" class="sr-only"
-						data-traduction="dashboard.articles.select_category">Select category</label>
-					<select id="articles-upper-comp-toolbar-new-article-category" data-lang="none"></select>
+	<main class="page">
+		<div class="page-head">
+			<h1 class="page-title page-heading">
+				<span data-traduction="dashboard.articles">Articles</span>
+				<span class="count-pill" id="articles-total">…</span>
+			</h1>
+		</div>
 
-					<label for="articles-upper-comp-toolbar-new-article-title" class="sr-only">Article title</label>
-					<input id="articles-upper-comp-toolbar-new-article-title" type="text" placeholder="Article title">
+		<section class="card" aria-labelledby="article-create-heading">
+			<h2 class="card-title" id="article-create-heading" data-traduction="dashboard.articles.new_article">New article</h2>
+			<form id="article-create-form" class="create-form" novalidate>
+				<label for="article-create-category" class="sr-only"
+					data-traduction="dashboard.articles.select_category">Select category</label>
+				<select id="article-create-category" class="select" required></select>
 
-					<button type="button" id="articles-upper-comp-toolbar-new-article-send"
-						data-traduction="dashboard.articles.new_article">New article</button>
+				<label for="article-create-title" class="sr-only">Article title</label>
+				<input id="article-create-title" class="input" type="text" placeholder="Article title" data-traduction-placeholder="ui.placeholder.article_title" maxlength="150"
+					autocomplete="off" required aria-describedby="article-create-hint">
+
+				<button type="submit" class="btn btn-primary" id="article-create-submit">
+					<span data-traduction="dashboard.articles.create">Create</span>
+				</button>
+				<p class="field-hint" id="article-create-hint" aria-live="polite"></p>
+			</form>
+		</section>
+
+		<section class="card" aria-labelledby="articles-table-caption">
+			<div class="list-toolbar" role="search">
+				<div class="input-icon">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" aria-hidden="true" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+					<label for="articles-search" class="sr-only">Search article</label>
+					<input id="articles-search" class="input" type="search" placeholder="Search title, category or content" data-traduction-placeholder="ui.placeholder.search_articles"
+						autocomplete="off">
+					<span class="kbd" aria-hidden="true">/</span>
 				</div>
-				<div id="articles-list-tools">
-					<label for="articles-list-search-input" class="sr-only">Search article</label>
-					<input id="articles-list-search-input" type="search" placeholder="Search article">
 
-					<button type="button" id="articles-list-refresh" aria-label="Refresh list">
-						<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor"
-							aria-hidden="true" viewBox="0 0 16 16">
-							<path fill-rule="evenodd"
-								d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
-							<path
-								d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
-						</svg>
+				<label for="articles-filter-lang" class="sr-only">Language</label>
+				<select id="articles-filter-lang" class="select"></select>
+
+				<label for="articles-filter-category" class="sr-only">Category</label>
+				<select id="articles-filter-category" class="select"></select>
+
+				<label for="articles-filter-state" class="sr-only">State</label>
+				<select id="articles-filter-state" class="select">
+					<option value="" data-traduction="ui.filter.all_states">All states</option>
+					<option value="enabled" data-traduction="ui.filter.published">Published</option>
+					<option value="disabled" data-traduction="ui.filter.hidden">Hidden</option>
+					<option value="empty" data-traduction="ui.filter.empty">Empty content</option>
+				</select>
+
+				<div class="list-toolbar-end">
+					<button type="button" class="btn btn-ghost btn-sm" id="articles-reset" hidden>
+						<span data-traduction="ui.filter.reset">Reset filters</span>
 					</button>
+					<button type="button" class="btn-icon is-bordered" id="articles-refresh" aria-label="Refresh list" data-traduction-aria-label="ui.refresh"
+						title="Refresh list"></button>
 				</div>
 			</div>
-		</div>
-		<section aria-labelledby="articles-table-caption">
-			<table>
-				<caption id="articles-table-caption" class="sr-only">Articles list</caption>
-				<thead>
-					<tr>
-						<th scope="col" data-traduction="dashboard.articles.table.title">Title</th>
-						<th scope="col" data-traduction="dashboard.articles.table.lang_code">Lang code</th>
-						<th scope="col" data-traduction="dashboard.articles.table.category">Category</th>
-						<th scope="col"><span class="sr-only">Edit</span></th>
-						<th scope="col"><span class="sr-only">Delete</span></th>
-						<th scope="col" data-traduction="dashboard.articles.table.enabled">Enabled</th>
-					</tr>
-				</thead>
-				<tbody id="articles-list-holder"></tbody>
-			</table>
+
+			<div class="bulk-bar" id="articles-bulk" hidden>
+				<span class="bulk-bar-count"><span id="articles-bulk-count">0</span>
+					<span data-traduction="ui.bulk.selected">selected</span></span>
+				<button type="button" class="btn btn-ghost btn-sm" data-bulk="enable"
+					data-traduction="ui.bulk.publish">Publish</button>
+				<button type="button" class="btn btn-ghost btn-sm" data-bulk="disable"
+					data-traduction="ui.bulk.hide">Hide</button>
+				<button type="button" class="btn btn-danger-ghost btn-sm" data-bulk="delete"
+					data-traduction="ui.bulk.delete">Delete</button>
+				<button type="button" class="btn-icon" data-bulk="clear" aria-label="Clear selection" data-traduction-aria-label="ui.bulk.clear"
+					title="Clear selection"></button>
+			</div>
+
+			<div class="table-wrap">
+				<table class="data-table" id="articles-table">
+					<caption id="articles-table-caption" class="sr-only">Articles list</caption>
+					<thead>
+						<tr>
+							<th scope="col" class="col-check">
+								<input type="checkbox" data-role="select-all" aria-label="Select all visible articles">
+							</th>
+							<th scope="col" data-sort="title"><button type="button" class="sort-btn"><span
+										data-traduction="dashboard.articles.table.title">Title</span></button></th>
+							<th scope="col" data-sort="lang" class="col-narrow"><button type="button" class="sort-btn"><span
+										data-traduction="dashboard.articles.table.lang_code">Lang</span></button></th>
+							<th scope="col" data-sort="category" class="hide-sm"><button type="button" class="sort-btn"><span
+										data-traduction="dashboard.articles.table.category">Category</span></button></th>
+							<th scope="col" data-sort="enabled" class="col-narrow"><button type="button" class="sort-btn"><span
+										data-traduction="dashboard.articles.table.enabled">Published</span></button></th>
+							<th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+						</tr>
+					</thead>
+					<tbody id="articles-list-holder"></tbody>
+				</table>
+			</div>
+			<p class="list-summary" id="articles-summary" aria-live="polite"></p>
 		</section>
 	</main>
 	<footer></footer>
-	<div id="article-list-confirm" data-opened="false" role="alertdialog" aria-modal="true"
-		aria-labelledby="alert-dialog-title"></div>
 	<script src="/public/global.js" type="module" defer></script>
 	<script src="/dashboard/articles/articles.js" type="module" defer></script>
 </body>

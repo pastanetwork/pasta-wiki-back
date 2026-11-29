@@ -3,6 +3,7 @@ const router = Router();
 
 const { verifPerm } = require("../../../express_utils/utils");
 const Category = require("../Category")
+const { audit } = require("../../users/audit");
 
 router.get("/all",async (req,res)=>{
     let res_log={};
@@ -50,6 +51,7 @@ router.post("/publish", async (req,res)=>{
 
     const category = new Category(category_data);
     const res_log=await category.create();
+    if (res_log.code === 201) await audit(req, "category.create", "category", `${lang}/${title}`);
     res.status(res_log.code).json({data:res_log.msg});
 });
 
@@ -69,6 +71,13 @@ router.put("/modify", async (req,res)=>{
     const category = new Category(category_data);
 
     let res_log=await category.modify(prev_title, prev_lang);
+    if (res_log.code === 200) {
+        if (prev_title !== title || prev_lang !== lang) {
+            await audit(req, "category.move", "category", `${lang}/${title}`, { from: `${prev_lang}/${prev_title}` });
+        } else if (typeof enabled === "boolean" && req.body.prev_enabled !== undefined && req.body.prev_enabled !== enabled) {
+            await audit(req, enabled ? "category.publish" : "category.hide", "category", `${lang}/${title}`);
+        }
+    }
     res.status(res_log.code).json({data:res_log.msg});
 
 });
@@ -82,6 +91,7 @@ router.put("/delete", async (req,res)=>{
     const category = new Category({title:title,lang:lang});
 
     const res_log = await category.delete();
+    if (res_log.code === 200) await audit(req, "category.delete", "category", `${lang}/${title}`);
     res.status(res_log.code).json({data:res_log.msg});
 
 });

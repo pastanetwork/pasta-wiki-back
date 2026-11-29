@@ -92,7 +92,7 @@ CREATE TABLE users.connexion_logs (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email VARCHAR(32) NOT NULL DEFAULT '',
     user_agent TEXT NOT NULL DEFAULT '',
-    ip VARCHAR(32) NOT NULL DEFAULT '',
+    ip VARCHAR(255) NOT NULL DEFAULT '',
     date TIMESTAMP NOT NULL DEFAULT NOW(),
     status VARCHAR(255) NOT NULL DEFAULT '',
     user_id INT NOT NULL,
@@ -157,3 +157,24 @@ INSERT INTO perms.roles_perms (role_id, perm_id) VALUES
     (3, 9),
     (3, 10),
     (3, 11);
+
+
+CREATE SCHEMA IF NOT EXISTS admin;
+
+CREATE TABLE admin.audit_logs (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    actor_id TEXT,
+    actor_name TEXT,
+    action VARCHAR(64) NOT NULL,
+    target_type VARCHAR(32) NOT NULL,
+    target TEXT,
+    details JSONB,
+    ip VARCHAR(255),
+    date TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX audit_logs_date_idx ON admin.audit_logs (date DESC);
+CREATE INDEX audit_logs_action_idx ON admin.audit_logs (action);
+
+CREATE INDEX connexion_logs_user_date_idx ON users.connexion_logs (user_id, date DESC);
+CREATE INDEX connexion_logs_date_idx ON users.connexion_logs (date DESC);

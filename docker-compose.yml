@@ -1,13 +1,19 @@
 services:
   express:
+    build: .
     image: pasta-wiki-manager
     container_name: pasta_wiki_manager
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    expose:
-      - "3001"
-    ports:
-      - "3001:3001"
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      NODE_ENV: production
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${EXPRESS_PORT:-3001}:${EXPRESS_PORT:-3001}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

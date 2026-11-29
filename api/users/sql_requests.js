@@ -23,16 +23,18 @@ async function registerUserDB(username, email, password_h, secret_2fa) {
 }
 
 async function loginUserDB(email, password) {
-    const query = "SELECT password, user_id FROM users.users WHERE email = $1 LIMIT 1;";
+    const query = "SELECT password, user_id, approved FROM users.users WHERE email = $1 LIMIT 1;";
     try {
         const result = await pool.query(query, [email]);
         const user = result.rows[0];
+        if (!user) {
+            return {code: 401, data: "Unknown email"};
+        }
         const match = await argon2.verify(user.password, password);
         if (!match) {
-            return {code: 401, data: "Invalid password"};
+            return {code: 401, data: "Invalid password", user_id: user.user_id};
         }
-        const user_id = result.rows[0].user_id;
-        return { code: 200, data: 'Success', user_id:user_id};
+        return { code: 200, data: 'Success', user_id: user.user_id, approved: Boolean(user.approved)};
     } catch (error) {
         return { code: 500, data: error };
     }

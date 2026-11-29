@@ -3,10 +3,10 @@ const { jwt_values } = require("./env-values-dictionnary")
 const User = require("../api/users/User")
 
 function URLize(input){
-  return input.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_")
+  return String(input ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_")
 }
 
-function checkJWT(token) {
+function checkJWT(token, { require2FA = false } = {}) {
     let valid = false;
     let user = {}
     try {
@@ -16,7 +16,7 @@ function checkJWT(token) {
         user.session_id=decoded.session_id;
         user.ip=decoded.ip
         user.verified_2fa=decoded.verified_2fa;
-        valid = true;
+        valid = !require2FA || decoded.verified_2fa === true;
     } catch (error){
         valid = false;
     }
@@ -29,6 +29,9 @@ async function verifPerm(token,perm_id){
     }
     const checkedJWT = checkJWT(token);
     if (!checkedJWT.ok){
+        return false
+    }
+    if (checkedJWT.user.verified_2fa !== true){
         return false
     }
     const user = new User({email:checkedJWT.user.email, user_id:checkedJWT.user.user_id, session_id:checkedJWT.user.session_id, ip:checkedJWT.user.ip});

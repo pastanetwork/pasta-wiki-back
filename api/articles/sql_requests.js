@@ -115,13 +115,16 @@ async function deleteArticleDB(title,category) {
         return {code:500, data: lang_res_obj.data};
     }
     const category_res_obj = await getCategoryIdFromNameAndLangId(category.name,lang_res_obj.data);
-    if (category_res_obj.code===500){
-        return {code:500, data: category_res_obj.data};
+    if (category_res_obj.code!==200){
+        return {code:category_res_obj.code, data: category_res_obj.data};
     }
-    const query = `DELETE FROM articles.articles WHERE article_name = $1 AND category_id = $2;`;
+    const query = `DELETE FROM articles.articles WHERE article_ref = $1 AND category_id = $2;`;
 
     try{
-        const result = await pool.query(query, [title,category_res_obj.data])
+        const result = await pool.query(query, [URLize(title),category_res_obj.data])
+        if (result.rowCount === 0) {
+            return { code: 404, data: "Not found" };
+        }
         return { code: 200, data: "Success" };
     } catch (error) {
         return { code: 500, data: error };

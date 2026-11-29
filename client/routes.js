@@ -61,7 +61,7 @@ const handleCategoryAuth = (category) => {
       
       const hasPermission = await verifPerm(token_cookie, category.perm);
       if (!hasPermission) {
-        return res.status(403).sendFile('403.html', {root: __dirname});
+        return res.status(403).sendFile('errors/403.html', {root: __dirname});
       }
       
       const checkedJWT = checkJWT(token_cookie);
@@ -79,7 +79,7 @@ categories.forEach(category => {
 });
 
 router.use("/:routePath", (req, res) => {
-  return res.status(404).sendFile('404.html', {root: __dirname});
+  return res.status(404).sendFile('errors/404.html', {root: __dirname});
 });
 
 module.exports = router;

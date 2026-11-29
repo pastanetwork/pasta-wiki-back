@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="noindex">
+	<title>401 : Unauthorized - Pastanetwork Wiki Manager</title>
+	<link rel="icon" href="/public/pasta_logo.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="/public/global.css">
+</head>
+
+<body data-header="minimal">
+	<header></header>
+	<main class="error-page">
+		<p class="error-code" aria-hidden="true">401</p>
+		<h1 class="error-title"><span class="sr-only">401 : </span><span data-traduction="error.401.title">Unauthorized</span></h1>
+		<p class="error-text" data-traduction="error.401.text">You need to sign in to see this page.</p>
+		<code class="error-path" id="error-path"></code>
+		<div class="error-actions">
+			<a class="btn btn-primary" href="/connect" id="error-login" data-traduction="error.action.login">Sign in</a>
+			<a class="btn btn-ghost" href="https://www.pastanetwork.com/wiki" target="_blank" rel="noopener" data-traduction="footer.public_wiki">Public wiki</a>
+		</div>
+	</main>
+	<footer></footer>
+	<script src="/public/global.js" type="module" defer></script>
+	<script src="/public/error.js" type="module" defer></script>
+</body>
+
+</html>

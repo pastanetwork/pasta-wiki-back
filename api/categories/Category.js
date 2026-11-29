@@ -85,8 +85,11 @@ class Category {
             return {msg:`Error : Can't create category. A category with this title and this lang already exist.`,code:403};
         }
     
-        const result_obj = createCategory(this.title, this.lang, this.enabled);
-        if (result_obj.code===500){return db_error;}
+        const result_obj = await createCategory(this.title, this.lang, this.enabled);
+        if (result_obj.code===404){
+            return {msg:`Error : Can't create category. ${result_obj.data}`,code:404};
+        }
+        if (result_obj.code!==200){return db_error;}
     
         return {msg:"Category created successfully",code:201}
     }
@@ -150,8 +153,11 @@ class Category {
             }
         }
 
-        const result_obj = updateCategory(this.title, this.lang, this.enabled, prev_title, prev_lang);
-        if (result_obj.code===500){return db_error;}
+        const result_obj = await updateCategory(this.title, this.lang, this.enabled, prev_title, prev_lang);
+        if (result_obj.code===404){
+            return {msg:`Error : Can't modify category. ${result_obj.data}`,code:404};
+        }
+        if (result_obj.code!==200){return db_error;}
         
         const init = new Article();
         const articles_list = await init.getByCategory(prev_title,prev_lang,true);

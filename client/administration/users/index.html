@@ -1,38 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administration - Pastanetwork Wiki Manager</title>
-    <link rel="stylesheet" href="/public/global.css">
-    <link rel="stylesheet" href="/administration/users/users.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Users - Administration - Pastanetwork Wiki Manager</title>
+	<link rel="icon" href="/public/pasta_logo.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="/public/global.css">
+	<link rel="stylesheet" href="/administration/administration.css">
 </head>
+
 <body>
-    <header class="flex-al-it-center"></header>
-    <main>
-        <nav id="administration-nav-bar">
-            <hr>
-            <h2 ><a href="/administration" data-traduction="administration.title.administration" class="clickable-title">Administration</a></h2>
-            <hr>
-            <h2 data-traduction="administration.title.users">Users</h2>
-            <hr>
-            <h2><a href="/administration/roles" data-traduction="administration.title.roles" class="clickable-title">Roles</a></h2>
-            <hr>
-        </nav>
-        <section id="users-list">
-            <table>
-                <thead>
+	<header></header>
+	<main class="page">
+		<div class="admin-head">
+			<h1 class="page-title" data-traduction="administration.title.users">Users</h1>
+		<nav class="subnav" aria-label="Administration" data-traduction-aria-label="administration.title.administration">
+			<a href="/administration" data-traduction="dashboard.overview">Overview</a>
+			<a href="/administration/users" aria-current="page" data-traduction="administration.title.users">Users</a>
+			<a href="/administration/roles" data-traduction="administration.title.roles">Roles</a>
+			<a href="/administration/audit" data-traduction="admin.audit">Activity log</a>
+		</nav>
+		</div>
 
-                </thead>
-                <tbody id="users-list-tbody">
+		<section class="card" aria-labelledby="users-table-caption">
+			<div class="list-toolbar" role="search">
+				<div class="input-icon">
+					<span class="search-icon" aria-hidden="true"></span>
+					<label for="users-search" class="sr-only">Search</label>
+					<input id="users-search" class="input" type="search" placeholder="Search a name or an email"
+						data-traduction-placeholder="admin.users.search" autocomplete="off">
+					<span class="kbd" aria-hidden="true">/</span>
+				</div>
+				<label for="users-filter-role" class="sr-only" data-traduction="profil.account.role">Role</label>
+				<select id="users-filter-role" class="select"></select>
+				<label for="users-filter-state" class="sr-only">State</label>
+				<select id="users-filter-state" class="select">
+					<option value="" data-traduction="ui.filter.all_states">All states</option>
+					<option value="pending" data-traduction="admin.stats.pending">Awaiting approval</option>
+					<option value="approved" data-traduction="admin.state.approved">Approved</option>
+					<option value="no2fa" data-traduction="admin.stats.no2fa">2FA not set up</option>
+					<option value="failures" data-traduction="admin.state.failures">Recent failures</option>
+				</select>
+				<div class="list-toolbar-end">
+					<button type="button" class="btn btn-ghost btn-sm" id="users-reset" hidden data-traduction="ui.filter.reset">Reset filters</button>
+					<button type="button" class="btn-icon is-bordered" id="users-refresh" aria-label="Refresh list"
+						data-traduction-aria-label="ui.refresh" title="Refresh list" data-traduction-title="ui.refresh"></button>
+				</div>
+			</div>
 
-                </tbody>
-            </table>
+			<p class="muted small" id="users-readonly" hidden data-traduction="admin.users.readonly">Read-only: your role can see
+				accounts but not change them.</p>
 
-        </section>
-    </main>
-    <footer></footer>
-    <script src="/public/global.js" type="module" defer></script>
-    <script src="/administration/users/users.js" type="module" defer></script>
+			<div class="table-wrap">
+				<table class="data-table" id="users-table">
+					<caption id="users-table-caption" class="sr-only" data-traduction="administration.title.users">Users</caption>
+					<thead>
+						<tr>
+							<th scope="col" data-sort="username"><button type="button" class="sort-btn"><span data-traduction="connect.input.username">Username</span></button></th>
+							<th scope="col" data-sort="role"><button type="button" class="sort-btn"><span data-traduction="profil.account.role">Role</span></button></th>
+							<th scope="col" data-sort="approved" class="col-narrow"><button type="button" class="sort-btn"><span data-traduction="admin.state.approved">Approved</span></button></th>
+							<th scope="col" data-sort="definitive" class="col-narrow hide-sm"><button type="button" class="sort-btn"><span>2FA</span></button></th>
+							<th scope="col" data-sort="last_login" class="hide-sm"><button type="button" class="sort-btn"><span data-traduction="profil.account.last_login">Last login</span></button></th>
+							<th scope="col" data-sort="failed_30d" class="col-narrow col-num hide-sm"><button type="button" class="sort-btn"><span data-traduction="admin.state.failures_short">Failures</span></button></th>
+							<th scope="col" data-sort="created_at" class="hide-sm"><button type="button" class="sort-btn"><span data-traduction="profil.account.created">Created</span></button></th>
+							<th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+						</tr>
+					</thead>
+					<tbody id="users-tbody"></tbody>
+				</table>
+			</div>
+			<p class="list-summary" id="users-summary" aria-live="polite"></p>
+		</section>
+
+		<dialog class="modal modal-wide" id="user-logs-dialog" aria-labelledby="user-logs-title">
+			<form method="dialog" class="modal-content">
+				<h2 class="modal-title" id="user-logs-title"></h2>
+				<div class="table-wrap user-logs-wrap">
+					<table class="data-table">
+						<thead>
+							<tr>
+								<th scope="col" data-traduction="profil.c_logs.time">Time</th>
+								<th scope="col" data-traduction="profil.c_logs.status">Status</th>
+								<th scope="col" data-traduction="profil.c_logs.ip">IP address</th>
+								<th scope="col" data-traduction="profil.c_logs.user_agent">Browser</th>
+							</tr>
+						</thead>
+						<tbody id="user-logs-tbody"></tbody>
+					</table>
+				</div>
+				<div class="modal-actions">
+					<button type="submit" class="btn btn-ghost" data-traduction="ui.close">Close</button>
+				</div>
+			</form>
+		</dialog>
+	</main>
+	<footer></footer>
+	<script src="/public/global.js" type="module" defer></script>
+	<script src="/administration/users/users.js" type="module" defer></script>
 </body>
+
 </html>

@@ -4,8 +4,19 @@ const router = Router();
 
 const User = require("../User")
 const { checkJWT, verifPerm } = require("../../../express_utils/utils")
+const { rateLimit } = require("../rate-limit");
+const { audit } = require("../audit");
 
-router.post("/register",async (req,res)=>{
+const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
+
+// 10 tentatives par quart d'heure et par IP pour l'identification, 10 codes 2FA par 5 minutes.
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
+const codeLimiter = rateLimit({ windowMs: 5 * 60 * 1000, max: 10 });
+
+// Administration : comptes, rôles, journal d'audit, historique global des connexions.
+router.use("/admin", require("./admin"));
+
+router.post("/register", authLimiter, async (req,res)=>{
 
     const useragent = req.headers["user-agent"];
     const ip = req.headers["x-forwarded-for"];
@@ -26,13 +37,13 @@ router.post("/register",async (req,res)=>{
             httpOnly: true,
             secure : true,
             sameSite : 'strict',
-            maxAge : 14 * 24 * 60 * 1000
+            maxAge : FOURTEEN_DAYS
         });
     }
     res.status(res_log.code).json({data:res_log.msg});
 });
 
-router.post("/login",async (req,res)=>{
+router.post("/login", authLimiter, async (req,res)=>{
     const useragent = req.headers["user-agent"];
     const ip = req.headers["x-forwarded-for"];
     const { email, password } = req.body;
@@ -50,7 +61,7 @@ router.post("/login",async (req,res)=>{
             httpOnly: true,
             secure : true,
             sameSite : 'strict',
-            maxAge : 14 * 24 * 60 * 60 * 1000
+            maxAge : FOURTEEN_DAYS
         });
     }
     res.status(res_log.code).json({data:res_log.msg});
@@ -74,7 +85,7 @@ router.get("/qrcode-2fa",async (req,res)=>{
     res.send(qrcode.data);
 });
 
-router.post("/verify-code-2fa", async (req,res)=>{
+router.post("/verify-code-2fa", codeLimiter, async (req,res)=>{
     const useragent = req.headers["user-agent"];
     const ip = req.headers["x-forwarded-for"];
     const code = req.body.code;
@@ -101,13 +112,13 @@ router.post("/verify-code-2fa", async (req,res)=>{
         httpOnly: true,
         secure : true,
         sameSite : 'strict',
-        maxAge : 14 * 24 * 60 * 60 * 1000
+        maxAge : FOURTEEN_DAYS
     });
     return res.status(200).json({data:"OK"}).end();
 });
 
 router.get("/get-infos", async(req,res)=>{
-    const data = checkJWT(req.cookies.authToken);
+    const data = checkJWT(req.cookies.authToken, { require2FA: true });
     if (!data.ok){
         return res.status(401).end();
     }
@@ -131,7 +142,7 @@ router.get("/get-infos/advanced", async(req,res)=>{
 });
 
 router.get("/get-connect-logs", async(req,res)=>{
-    const data = checkJWT(req.cookies.authToken);
+    const data = checkJWT(req.cookies.authToken, { require2FA: true });
     if (!data.ok){
         return res.status(401).end();
     }
@@ -144,8 +155,8 @@ router.get("/get-connect-logs", async(req,res)=>{
     return res.status(result.code).json(result).end();
 });
 
-router.put("/modify", async(req,res)=>{
-    const data = checkJWT(req.cookies.authToken);
+router.put("/modify", codeLimiter, async(req,res)=>{
+    const data = checkJWT(req.cookies.authToken, { require2FA: true });
     if (!data.ok){
         return res.status(401).end();
     }
@@ -162,6 +173,10 @@ router.put("/modify", async(req,res)=>{
     }
 
     const result = await user.modify(username,email,password);
+    if (result.code === 200) {
+        const changed = [username && "username", email && "email", password && "password"].filter(Boolean);
+        await audit(req, "user.modify_self", "user", data.user.email, { changed });
+    }
     return res.status(result.code).json(result).end();
 });
 

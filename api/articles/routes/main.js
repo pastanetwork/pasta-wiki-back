@@ -3,6 +3,9 @@ const router = Router();
 
 const Article = require("../Article");
 const { verifPerm } = require("../../../express_utils/utils");
+const { audit } = require("../../users/audit");
+
+const articleLabel = (title, category) => `${category?.lang ?? "?"}/${category?.name ?? "?"}/${title}`;
 
 /* 
 /api/v1/articles/all - GET :
@@ -46,6 +49,7 @@ router.post("/publish", async (req,res)=>{
     }
     const article = new Article(article_data);
     const res_log = await article.create();
+    if (res_log.code === 201) await audit(req, "article.create", "article", articleLabel(title, category));
     res.status(res_log.code).json({data:res_log.msg});
 });
 
@@ -66,6 +70,14 @@ router.put("/modify", async (req,res)=>{
 
     const article= new Article(article_data)
     const res_log= await article.modify(prev_title,prev_category);
+    if (res_log.code === 200) {
+        const moved = prev_title !== title || prev_category?.name !== category?.name || prev_category?.lang !== category?.lang;
+        if (moved) {
+            await audit(req, "article.move", "article", articleLabel(title, category), { from: articleLabel(prev_title, prev_category) });
+        } else if (typeof enabled === "boolean" && req.body.prev_enabled !== undefined && req.body.prev_enabled !== enabled) {
+            await audit(req, enabled ? "article.publish" : "article.hide", "article", articleLabel(title, category));
+        }
+    }
     res.status(res_log.code).json({data:res_log.msg});
 
 });
@@ -82,7 +94,7 @@ router.put("/delete", async (req,res)=>{
     }
     const article = new Article(article_data)
     const res_log = await article.delete();
-    console.log(res_log)
+    if (res_log.code === 200) await audit(req, "article.delete", "article", articleLabel(title, category));
     res.status(res_log.code).json({data:res_log.msg});
 
 });

@@ -4,114 +4,180 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Profil - Pastanetwork Wiki Backend</title>
+	<title>Profile - Pastanetwork Wiki Manager</title>
+	<link rel="icon" href="/public/pasta_logo.svg" type="image/svg+xml">
 	<link rel="stylesheet" href="/public/global.css">
 	<link rel="stylesheet" href="/profil/profil.css">
 </head>
 
 <body>
-	<header class="flex-al-it-center"></header>
-	<main>
-		<div class="profil-content">
-			<section aria-labelledby="profil-info-heading">
-				<h2 id="profil-info-heading" data-traduction="profil.profil_informations">Profil informations :</h2>
-				<table>
-					<tbody>
-						<tr>
-							<th scope="row" data-traduction="profil.account.username">Username :</th>
-							<td id="profil-username"></td>
-						</tr>
-						<tr>
-							<th scope="row" data-traduction="profil.account.email">Email :</th>
-							<td id="profil-email"></td>
-						</tr>
-						<tr>
-							<th scope="row" data-traduction="profil.account.role">Role :</th>
-							<td id="profil-role"></td>
-						</tr>
-						<tr>
-							<th scope="row" data-traduction="profil.account.created">Created :</th>
-							<td id="profil-created-at"></td>
-						</tr>
-					</tbody>
-				</table>
-			</section>
+	<header></header>
+	<main class="page">
+		<div class="page-head">
+			<h1 class="page-title" data-traduction="header.profile">Profile</h1>
+		</div>
 
-			<section aria-labelledby="profil-edit-heading">
-				<h2 id="profil-edit-heading" data-traduction="profil.profil_edition">Profil edition :</h2>
-				<table>
-					<tbody>
-						<tr>
-							<th scope="row"><label for="profil-edit-username"
-									data-traduction="profil.edit.new_username">New username :</label></th>
-							<td><input type="text" id="profil-edit-username" placeholder="pasta13680_chan"
-									autocomplete="username"></td>
-							<td></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="profil-edit-email" data-traduction="profil.edit.new_email">New
-									email :</label></th>
-							<td><input type="email" id="profil-edit-email" placeholder="pasta13chan@email.com"
-									autocomplete="email"></td>
-							<td></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="profil-edit-password"
-									data-traduction="profil.edit.new_password">New password :</label></th>
-							<td><input id="profil-edit-password" type="password" autocomplete="new-password"></td>
-							<td><button type="button" class="toggle-password-btn" data-target="profil-edit-password"
-									aria-label="Show password">Show</button></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="profil-edit-password-confirm"
-									data-traduction="profil.edit.confirm_password">Confirm password :</label></th>
-							<td><input id="profil-edit-password-confirm" type="password" autocomplete="new-password">
-							</td>
-							<td><button type="button" class="toggle-password-btn"
-									data-target="profil-edit-password-confirm"
-									aria-label="Show password confirmation">Show</button></td>
-						</tr>
-						<tr>
-							<td colspan="3">
-								<p id="profil-modif-log" role="status" aria-live="polite"
-									data-traduction="profil.edit.log">You will see the log here.</p>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="3"><button type="button" id="send-profil-modif"
-									data-traduction="profil.edit.confirm">Confirm changes</button></td>
-						</tr>
-					</tbody>
-				</table>
-			</section>
+		<div class="profil-layout">
+			<div class="profil-side">
+				<section class="card identity" aria-labelledby="profil-info-heading">
+					<h2 class="sr-only" id="profil-info-heading" data-traduction="profil.profil_informations">Profile information</h2>
+					<div class="identity-head">
+						<span class="avatar avatar-lg" id="profil-avatar" aria-hidden="true">…</span>
+						<div class="identity-names">
+							<p class="identity-username" id="profil-username"><span class="skeleton"></span></p>
+							<p class="muted identity-email" id="profil-email"></p>
+						</div>
+					</div>
+					<dl class="props">
+						<dt data-traduction="profil.account.role">Role</dt>
+						<dd id="profil-role">—</dd>
+						<dt data-traduction="profil.account.created">Created</dt>
+						<dd><span id="profil-created-at">—</span><span class="cell-sub" id="profil-created-relative"></span></dd>
+						<dt data-traduction="profil.account.last_login">Last login</dt>
+						<dd id="profil-last-login">—</dd>
+					</dl>
+				</section>
 
-			<section aria-labelledby="profil-logs-heading">
-				<h2 id="profil-logs-heading" data-traduction="profil.connection_logs">Connection logs :</h2>
-				<div class="table-responsive">
-					<table id="connect-log-table">
-						<thead>
-							<tr>
-								<th scope="col" data-traduction="profil.c_logs.email">Email Connection</th>
-								<th scope="col" data-traduction="profil.c_logs.user_agent">User-Agent</th>
-								<th scope="col" data-traduction="profil.c_logs.ip">IP address</th>
-								<th scope="col" data-traduction="profil.c_logs.time">Time</th>
-								<th scope="col" data-traduction="profil.c_logs.status">Connection Status</th>
-							</tr>
-						</thead>
-						<tbody id="connect-log-tbody"></tbody>
-					</table>
+				<section class="card" aria-labelledby="profil-misc-heading">
+					<h2 class="card-title" id="profil-misc-heading" data-traduction="profil.session">Session</h2>
+					<p class="muted small" data-traduction="profil.session.hint">Signing out ends the session on this
+						device only.</p>
+					<button type="button" class="btn btn-danger-ghost" id="disconnect-user">
+						<span class="spinner" aria-hidden="true"></span>
+						<span data-traduction="profil.disconnect">Disconnect</span>
+					</button>
+				</section>
+			</div>
+
+			<section class="card" aria-labelledby="profil-edit-heading">
+				<div class="card-head">
+					<h2 class="card-title" id="profil-edit-heading" data-traduction="profil.profil_edition">Edit profile</h2>
 				</div>
-			</section>
+				<p class="muted small" data-traduction="profil.edit.hint">Fill in only what you want to change. Every
+					change is confirmed with your 2FA code.</p>
 
-			<section aria-labelledby="profil-misc-heading">
-				<h2 id="profil-misc-heading" data-traduction="profil.miscellaneous">Miscellaneous :</h2><br>
-				<button type="button" id="disconnect-user" data-traduction="profil.disconnect">Disconnect</button>
+				<form id="profil-edit-form" class="profil-form" novalidate>
+					<div class="field">
+						<label for="profil-edit-username" class="field-label"
+							data-traduction="profil.edit.new_username">New username</label>
+						<input type="text" class="input" id="profil-edit-username" autocomplete="username" maxlength="32"
+							spellcheck="false"
+							aria-describedby="profil-edit-username-hint">
+						<p class="field-hint" id="profil-edit-username-hint" data-traduction="account.username.rule">5 to 32 letters or
+							digits, no spaces or accents.</p>
+					</div>
+
+					<div class="field">
+						<label for="profil-edit-email" class="field-label" data-traduction="profil.edit.new_email">New
+							email</label>
+						<input type="email" class="input" id="profil-edit-email" autocomplete="email" inputmode="email" maxlength="32"
+							spellcheck="false" aria-describedby="profil-edit-email-hint">
+						<p class="field-hint" id="profil-edit-email-hint" data-state="error"></p>
+					</div>
+
+					<div class="field-row">
+						<div class="field">
+							<label for="profil-edit-password" class="field-label"
+								data-traduction="profil.edit.new_password">New password</label>
+							<div class="password-field">
+								<input id="profil-edit-password" class="input" type="password" autocomplete="new-password"
+									aria-describedby="profil-edit-password-hint">
+								<button type="button" class="btn-icon password-toggle" data-target="profil-edit-password"
+									aria-pressed="false" aria-label="Show password"
+									data-traduction-aria-label="connect.password.show"></button>
+							</div>
+						</div>
+
+						<div class="field">
+							<label for="profil-edit-password-confirm" class="field-label"
+								data-traduction="profil.edit.confirm_password">Confirm password</label>
+							<div class="password-field">
+								<input id="profil-edit-password-confirm" class="input" type="password"
+									autocomplete="new-password" aria-describedby="profil-edit-password-confirm-hint">
+								<button type="button" class="btn-icon password-toggle"
+									data-target="profil-edit-password-confirm" aria-pressed="false"
+									aria-label="Show password" data-traduction-aria-label="connect.password.show"></button>
+							</div>
+							<p class="field-hint" id="profil-edit-password-confirm-hint" data-state="error"></p>
+						</div>
+					</div>
+					<div id="profil-pw-rules-slot" hidden></div>
+
+					<p id="profil-modif-log" class="form-message" role="status" aria-live="polite" hidden></p>
+
+					<div class="form-actions">
+						<button type="reset" class="btn btn-ghost" id="profil-edit-reset" disabled
+							data-traduction="ui.revert">Revert</button>
+						<button type="submit" class="btn btn-primary" id="send-profil-modif" disabled
+							data-traduction="profil.edit.confirm">Confirm changes</button>
+					</div>
+				</form>
 			</section>
 		</div>
+		
+		<section class="card" aria-labelledby="profil-logs-heading">
+			<div class="card-head">
+				<h2 class="card-title" id="profil-logs-heading">
+					<span data-traduction="profil.connection_logs">Connection logs</span>
+					<span class="count-pill" id="logs-total">…</span>
+				</h2>
+			</div>
+
+			<div class="logs-summary">
+				<div class="logs-chart">
+					<h3 class="logs-chart-title" data-traduction="profil.logs.chart">Last 30 days</h3>
+					<div id="logs-chart"></div>
+				</div>
+				<dl class="props logs-figures">
+					<dt data-traduction="profil.logs.success">Successful</dt>
+					<dd><span class="status-dot" data-tone="success" id="logs-success">—</span></dd>
+					<dt data-traduction="profil.logs.failure">Failed</dt>
+					<dd><span class="status-dot" data-tone="failure" id="logs-failure">—</span></dd>
+					<dt data-traduction="profil.logs.ips">Distinct IP addresses</dt>
+					<dd id="logs-ips">—</dd>
+				</dl>
+			</div>
+
+			<div class="list-toolbar" role="search">
+				<div class="input-icon">
+					<span id="logs-search-icon" aria-hidden="true"></span>
+					<label for="logs-search" class="sr-only">Search</label>
+					<input id="logs-search" class="input" type="search" placeholder="Search IP, browser or email"
+						data-traduction-placeholder="profil.logs.search" autocomplete="off">
+				</div>
+				<label for="logs-filter" class="sr-only">State</label>
+				<select id="logs-filter" class="select">
+					<option value="" data-traduction="ui.filter.all_states">All states</option>
+					<option value="success" data-traduction="profil.logs.success">Successful</option>
+					<option value="failure" data-traduction="profil.logs.failure">Failed</option>
+				</select>
+			</div>
+
+			<div class="table-wrap">
+				<table class="data-table" id="connect-log-table">
+					<caption class="sr-only" data-traduction="profil.connection_logs">Connection logs</caption>
+					<thead>
+						<tr>
+							<th scope="col" data-traduction="profil.c_logs.time">Time</th>
+							<th scope="col" data-traduction="profil.c_logs.status">Status</th>
+							<th scope="col" data-traduction="profil.c_logs.ip">IP address</th>
+							<th scope="col" data-traduction="profil.c_logs.user_agent">Browser</th>
+							<th scope="col" class="hide-sm" data-traduction="profil.c_logs.email">Email</th>
+						</tr>
+					</thead>
+					<tbody id="connect-log-tbody"></tbody>
+				</table>
+			</div>
+			<div class="logs-footer">
+				<p class="list-summary" id="logs-summary" aria-live="polite"></p>
+				<button type="button" class="btn btn-ghost btn-sm" id="logs-more" hidden
+					data-traduction="profil.logs.more">Show more</button>
+			</div>
+		</section>
 	</main>
+
 	<footer></footer>
-	<div id="profil-modif-confirm" data-opened="false" role="alertdialog" aria-modal="true"
-		aria-labelledby="profil-alert-title"></div>
+	<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 	<script src="/public/global.js" type="module" defer></script>
 	<script src="/profil/profil.js" type="module" defer></script>
 </body>

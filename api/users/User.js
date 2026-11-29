@@ -11,6 +11,9 @@ const { encrypt, decrypt} = require("../../express_utils/encryption");
 
 const db_error = {msg:`Error : Something went wrong with the database`,code:500};
 
+// Mettre WIKI_REQUIRE_APPROVAL=true pour refuser la connexion des comptes non approuvés par un administrateur.
+const REQUIRE_APPROVAL = process.env.WIKI_REQUIRE_APPROVAL === "true";
+
 class User {
     constructor(userdata = {}) {
         this.username = userdata.username || "";
@@ -32,6 +35,7 @@ class User {
             
         const email_exist_obj = await verifyEmailDB(this.email);
         if (email_exist_obj.code===500){
+			console.log(email_exist_obj)
             return db_error;
         }
         if (email_exist_obj.data===true){
@@ -49,6 +53,7 @@ class User {
             return {msg:"User created successfully",code:201,data:{token:this.generateJWT()}}
         } else {
             if (result.code===500){
+				console.log(result)
                 return db_error;
             }
         }
@@ -66,9 +71,14 @@ class User {
         const result = await loginUserDB(this.email,this.password);
         if (result.code === 200){
             this.user_id = result.user_id;
+            if (REQUIRE_APPROVAL && !result.approved){
+                await this.logConnexion("NOT_APPROVED")
+                return {msg:`Your account is waiting for approval by an administrator.`,code:403};
+            }
             await this.logConnexion("SUCCESS")
             return {msg:"User logged in successfully",code:200,data:{token:this.generateJWT()}}
         } else {
+            if (result.user_id) this.user_id = result.user_id;
             await this.logConnexion("FAILED")
             if (result.code===500){
                 return db_error
@@ -93,14 +103,6 @@ class User {
     }
 
     async checkUserPerms(perm_id){
-    /// Retournes un booléen : 
-    /*
-    - Vérifie si les informations données sont cohérentes. -> sinon retournes false.
-    - Récupères l'id du rôle de l'utilisateur. -> si la requête échoue retournes false.
-    - Récupères les permissions du rôle. -> si la requête échoue retournes false.
-    - Véries parmis la liste des permissions du rôles si l'une des permission possède l'id perm_id. -> retournes false par défaut.
-    - Si il y a une correspondance. -> retournes true.
-    */
         const user_verif = await verifyUserEmailAndId(this.email,this.user_id);
         if(user_verif.code !== 200){
             return false;
@@ -132,10 +134,8 @@ class User {
 
     async generateQRcode2FA() {
         const is_definitive = await getDefinitiveDB(this.user_id);
-        if (is_definitive.data.rows[0].definitive){
-            if (!is_definitive.code===200 || (is_definitive.code===200 && is_definitive.data)){
-                return {ok:false};
-            }
+        if (is_definitive.code !== 200 || is_definitive.data.rows[0].definitive){
+            return {ok:false};
         }
 
         const secret = await getSecret2FA(this.user_id);
@@ -172,10 +172,7 @@ class User {
     }
 
     async setApproved(status=false){
-    /// Prends en entrée un booléen.
-    /*
-    
-    */
+
         const result = await setApprovedDB(this.user_id,status);
         if (result.code === 200){
             return {ok:true}
@@ -195,8 +192,13 @@ class User {
         if (secret.code!==200){
             return {ok:false};
         }
-        const result = twofactor.verifyToken(decrypt(secret.key).key, code);
+        const decrypted = decrypt(secret.key);
+        if (!decrypted.ok){
+            return {ok:false};
+        }
+        const result = twofactor.verifyToken(decrypted.key, String(code ?? ""));
         if (!result){
+            if (this.useragent) await this.logConnexion("FAILED_2FA");
             return {ok:false}
         }
         if (result.delta>=0){
@@ -270,6 +272,9 @@ class User {
             const email_exist_obj = await verifyEmailDB(new_email);
             if (email_exist_obj.code===500){
                 return db_error;
+            }
+            if (email_exist_obj.data===true && new_email !== this.email){
+                return {msg:`Error : An account with this email already exist.`,code:403};
             }
             const result = await updateEmail(this.user_id,new_email);
             if (result.code !== 200){

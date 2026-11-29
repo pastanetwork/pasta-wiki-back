@@ -99,12 +99,15 @@ async function getLangsDB() {
 
 async function deleteCategoryDB(title,lang) {
     const lang_res_obj = await getLangIdFromName(lang);
-    if (lang_res_obj.code===500){
-        return {code:500, data: lang_res_obj.data};
+    if (lang_res_obj.code!==200){
+        return {code:lang_res_obj.code, data: lang_res_obj.data};
     }
-    const query = `DELETE FROM articles.categories WHERE category_name = $1 AND lang_id = $2`;
+    const query = `DELETE FROM articles.categories WHERE category_ref = $1 AND lang_id = $2`;
     try{
-        await pool.query(query, [title,lang_res_obj.data])
+        const result = await pool.query(query, [URLize(title),lang_res_obj.data])
+        if (result.rowCount === 0) {
+            return { code: 404, data: "Not found" };
+        }
         return { code: 200, data: "Success" };
     } catch (error) {
         console.log(error)

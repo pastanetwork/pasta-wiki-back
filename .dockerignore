@@ -1,0 +1,10 @@
+.env
+.env.*
+backups
+*.dump
+postgres-init.sql
+README.md
+pasta-wiki-manager.sh
+LICENSE
+.git
+*.zip

@@ -5,67 +5,113 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Connect - Pastanetwork Wiki Manager</title>
+	<link rel="icon" href="/public/pasta_logo.svg" type="image/svg+xml">
 	<link rel="stylesheet" href="/public/global.css">
 	<link rel="stylesheet" href="/connect/connect.css">
 </head>
 
-<body>
-	<header class="flex-al-it-center"></header>
-	<main>
-		<form id="connect-form" novalidate>
-			<h2 id="connect-title" data-traduction="connect.login">Login</h2>
-			<fieldset>
-				<legend id="connect-legend" class="sr-only" data-traduction="connect.login">Login</legend>
-
-				<div class="form-group" id="username-group">
-					<label for="username" id="username-label" data-traduction="connect.input.username">Username</label>
-					<input id="username" name="username" type="text" autocomplete="username" required />
-				</div>
-
-				<div class="form-group">
-					<label for="email" id="email-label" data-traduction="connect.input.email">Email</label>
-					<input id="email" name="email" type="email" autocomplete="email" required />
-				</div>
-
-				<div class="form-group">
-					<label for="password" id="password-label" data-traduction="connect.input.password">Password</label>
-					<input id="password" name="password" type="password" autocomplete="current-password" required />
-				</div>
-
-				<div class="form-group" id="password-confirm-group">
-					<label for="password-confirm" id="password-confirm-label"
-						data-traduction="connect.input.confirm_password">Confirm password</label>
-					<input id="password-confirm" name="password-confirm" type="password" autocomplete="new-password"
-						required />
-				</div>
-
-				<button type="submit" id="connect-send" data-traduction="connect.input.send">Send</button>
-
-				<p id="connect-log" role="status" aria-live="polite"></p>
-			</fieldset>
-
-			<div class="switch-section">
-				<p id="switch-login-register-label" data-traduction="connect.switch-to-register"></p>
-				<button type="button" id="switch-login-register"
-					data-traduction="connect.switch-to-register.link">Register</button>
+<body data-header="minimal">
+	<header></header>
+	<main class="auth">
+		<!-- Étape 1 : connexion ou inscription -->
+		<section class="auth-card" id="connect-panel" aria-labelledby="connect-title">
+			<div class="auth-brand">
+				<img src="/public/pasta_logo.svg" alt="" width="56" height="56">
 			</div>
-		</form>
+			<h1 class="auth-title" id="connect-title" data-traduction="connect.login">Login</h1>
+			<p class="auth-subtitle" id="connect-subtitle" data-traduction="connect.login.subtitle">Sign in to manage the
+				Pastanetwork wiki.</p>
 
-		<div id="two-factor-auth-form" role="region" aria-labelledby="tfa-title">
-			<h2 id="tfa-title" data-traduction="connect.2fa">2FA Verification</h2>
-			<fieldset id="two-factor-auth-fieldset">
-				<legend class="sr-only" data-traduction="connect.2fa">2FA Verification</legend>
-				<div id="two-factor-auth-inputs">
-					<label for="two-factor-input-code" class="sr-only" data-traduction="connect.2fa.label">Verification
-						code</label>
-					<input id="two-factor-input-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
-						placeholder="123456" autocomplete="one-time-code" aria-describedby="two-factor-auth-log" />
-					<button type="button" id="two-factor-send-code" data-traduction="connect.input.send">Send</button>
-					<p id="two-factor-auth-log" role="status" aria-live="polite"></p>
+			<form id="connect-form" class="auth-form" novalidate>
+				<div class="field" id="username-group" hidden>
+					<label for="username" class="field-label" data-traduction="connect.input.username">Username</label>
+					<input id="username" name="username" class="input" type="text" autocomplete="username"
+						maxlength="32" spellcheck="false" aria-describedby="username-rule username-error">
+					<p class="field-hint" id="username-rule" data-traduction="account.username.rule">5 to 32 letters or
+						digits, no spaces or accents.</p>
+					<p class="field-hint" id="username-error" data-state="error"></p>
 				</div>
-				<div id="two-factor-qrcode-holder" aria-label="QR Code for 2FA setup"></div>
-			</fieldset>
-		</div>
+
+				<div class="field">
+					<label for="email" class="field-label" data-traduction="connect.input.email">Email</label>
+					<input id="email" name="email" class="input" type="email" autocomplete="email" inputmode="email" maxlength="32"
+						spellcheck="false" aria-describedby="email-error">
+					<p class="field-hint" id="email-error" data-state="error"></p>
+				</div>
+
+				<div class="field">
+					<label for="password" class="field-label" data-traduction="connect.input.password">Password</label>
+					<div class="password-field">
+						<input id="password" name="password" class="input" type="password"
+							autocomplete="current-password" aria-describedby="password-error caps-lock-hint">
+						<button type="button" class="btn-icon password-toggle" data-toggle="password"
+							aria-pressed="false" aria-label="Show password"
+							data-traduction-aria-label="connect.password.show"></button>
+					</div>
+					<p class="field-hint caps-lock" id="caps-lock-hint" hidden data-traduction="connect.caps_lock">Caps Lock is on.</p>
+					<p class="field-hint" id="password-error" data-state="error"></p>
+					<div id="password-rules-slot" hidden></div>
+				</div>
+
+				<div class="field" id="password-confirm-group" hidden>
+					<label for="password-confirm" class="field-label"
+						data-traduction="connect.input.confirm_password">Confirm password</label>
+					<div class="password-field">
+						<input id="password-confirm" name="password-confirm" class="input" type="password"
+							autocomplete="new-password" aria-describedby="password-confirm-error">
+						<button type="button" class="btn-icon password-toggle" data-toggle="password-confirm"
+							aria-pressed="false" aria-label="Show password"
+							data-traduction-aria-label="connect.password.show"></button>
+					</div>
+					<p class="field-hint" id="password-confirm-error" data-state="error"></p>
+				</div>
+
+				<p id="connect-log" class="form-message" role="alert" hidden></p>
+
+				<button type="submit" class="btn btn-primary btn-block" id="connect-send">
+					<span class="spinner" aria-hidden="true"></span>
+					<span id="connect-send-label" data-traduction="connect.login">Login</span>
+				</button>
+			</form>
+
+			<p class="auth-switch">
+				<span id="switch-login-register-label" data-traduction="connect.switch-to-register">No account yet?</span>
+				<button type="button" class="link-button" id="switch-login-register"
+					data-traduction="connect.switch-to-register.link">Register</button>
+			</p>
+		</section>
+
+		<!-- Étape 2 : double authentification -->
+		<section class="auth-card auth-card-wide" id="two-factor-auth-form" aria-labelledby="tfa-title" hidden>
+			<h1 class="auth-title" id="tfa-title" data-traduction="connect.2fa">2FA Verification</h1>
+			<p class="auth-subtitle" id="tfa-help" data-traduction="connect.2fa.help">Enter the 6-digit code shown in
+				your authenticator app.</p>
+
+			<div class="tfa-layout">
+				<figure class="tfa-qrcode" id="two-factor-qrcode-holder" hidden>
+					<figcaption data-traduction="connect.2fa.scan">First time? Scan this QR code with your
+						authenticator app.</figcaption>
+				</figure>
+
+				<form class="auth-form tfa-form" id="two-factor-form" novalidate>
+					<label for="two-factor-input-code" class="field-label" data-traduction="connect.2fa.label">Verification
+						code</label>
+					<input id="two-factor-input-code" class="input tfa-code" type="text" inputmode="numeric"
+						pattern="[0-9]{6}" maxlength="7" placeholder="000 000" autocomplete="one-time-code"
+						aria-describedby="two-factor-auth-log">
+					<p id="two-factor-auth-log" class="form-message" role="alert" hidden></p>
+					<button type="submit" class="btn btn-primary btn-block" id="two-factor-send-code">
+						<span class="spinner" aria-hidden="true"></span>
+						<span data-traduction="connect.2fa.verify">Verify</span>
+					</button>
+				</form>
+			</div>
+
+			<p class="auth-switch">
+				<button type="button" class="link-button" id="two-factor-back" data-traduction="connect.2fa.back">Back
+					to login</button>
+			</p>
+		</section>
 	</main>
 	<footer></footer>
 	<script src="/public/global.js" type="module" defer></script>
